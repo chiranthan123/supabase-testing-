@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Menu, AlertTriangle } from 'lucide-react';
 import { isSupabaseConfigured, supabaseConfigError } from './lib/supabaseClient';
 import { fetchStudents } from './services/studentService';
@@ -15,6 +15,8 @@ import FileManager from './components/FileManager';
 import AuthModal from './components/AuthModal';
 import ToastContainer from './components/ToastContainer';
 import './App.css';
+
+const UILaboratory = lazy(() => import('./ui-lab/UILaboratory'));
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -215,6 +217,18 @@ export default function App() {
               onOpenAuth={openAuthModal}
               onNotify={notify}
             />
+          )}
+
+          {activeTab === 'ui-lab' && (
+            <Suspense
+              fallback={
+                <div className="page-content">
+                  <div className="empty-box">Loading UI Laboratory...</div>
+                </div>
+              }
+            >
+              <UILaboratory />
+            </Suspense>
           )}
         </main>
       </div>

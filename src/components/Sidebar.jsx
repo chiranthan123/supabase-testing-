@@ -1,10 +1,21 @@
-import { LayoutDashboard, Users, UserPlus, FolderOpen, Database, X, LogIn, UserCheck } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Users,
+  UserPlus,
+  FolderOpen,
+  FlaskConical,
+  Database,
+  X,
+  LogIn,
+  UserCheck,
+} from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'students', label: 'Student Records', icon: Users },
   { id: 'add-student', label: 'Add Student', icon: UserPlus },
   { id: 'files', label: 'File Manager', icon: FolderOpen },
+  { id: 'ui-lab', label: 'UI Laboratory', icon: FlaskConical },
 ];
 
 export default function Sidebar({
