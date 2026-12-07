@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   X,
   Monitor,
@@ -34,6 +34,15 @@ export default function FullScreenViewer({ experiment, onClose }) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [experiment, onClose]);
+
+  const handleRemount = useCallback(() => {
+    setRenderMs(null);
+    setSandboxKey((k) => k + 1);
+  }, []);
+
+  const handleRenderMeasure = useCallback(({ durationMs }) => {
+    setRenderMs(durationMs);
+  }, []);
 
   if (!experiment) return null;
 
@@ -78,7 +87,7 @@ export default function FullScreenViewer({ experiment, onClose }) {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() => setSandboxKey((k) => k + 1)}
+            onClick={handleRemount}
             title="Remount isolated sandbox"
           >
             <RotateCw size={14} />
@@ -88,6 +97,7 @@ export default function FullScreenViewer({ experiment, onClose }) {
           <button
             type="button"
             className={`btn btn-sm ${showPerf ? 'btn-primary' : 'btn-secondary'}`}
+            aria-pressed={showPerf}
             onClick={() => setShowPerf((prev) => !prev)}
           >
             <Activity size={14} />
@@ -97,6 +107,7 @@ export default function FullScreenViewer({ experiment, onClose }) {
           <button
             type="button"
             className={`btn btn-sm ${showDocs ? 'btn-primary' : 'btn-secondary'}`}
+            aria-pressed={showDocs}
             onClick={() => setShowDocs((prev) => !prev)}
           >
             <BookOpen size={14} />
@@ -117,6 +128,7 @@ export default function FullScreenViewer({ experiment, onClose }) {
       <div className="uilab-fullscreen-body">
         {showPerf && (
           <PerformanceMonitor
+            key={sandboxKey}
             activeExperiment={experiment}
             lastRenderMs={renderMs}
             compact
@@ -132,7 +144,8 @@ export default function FullScreenViewer({ experiment, onClose }) {
               experiment={experiment}
               sandboxKey={sandboxKey}
               minHeight={420}
-              onRenderMeasure={({ durationMs }) => setRenderMs(durationMs)}
+              onRenderMeasure={handleRenderMeasure}
+              onRetryRemount={handleRemount}
             />
           </div>
         </div>

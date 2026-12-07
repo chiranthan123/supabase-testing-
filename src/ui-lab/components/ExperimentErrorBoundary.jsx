@@ -19,6 +19,15 @@ export default class ExperimentErrorBoundary extends Component {
         <div className="uilab-sandbox-error" role="alert">
           <strong>Experiment Sandbox Error</strong>
           <p>{this.state.errorMessage}</p>
+          {this.props.onRetry && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={this.props.onRetry}
+            >
+              Retry Mount
+            </button>
+          )}
         </div>
       );
     }

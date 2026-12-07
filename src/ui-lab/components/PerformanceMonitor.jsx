@@ -1,14 +1,19 @@
 import { useEffect, useState, useRef } from 'react';
 import { Activity, Play, Pause, RotateCcw } from 'lucide-react';
 
+const LONG_TASKS_SUPPORTED =
+  typeof PerformanceObserver !== 'undefined' &&
+  Array.isArray(PerformanceObserver.supportedEntryTypes) &&
+  PerformanceObserver.supportedEntryTypes.includes('longtask');
+
 export default function PerformanceMonitor({
   activeExperiment = null,
   lastRenderMs = null,
   compact = false,
 }) {
   const [running, setRunning] = useState(true);
-  const [fps, setFps] = useState(60);
-  const [frameTimeMs, setFrameTimeMs] = useState(16.7);
+  const [fps, setFps] = useState(null);
+  const [frameTimeMs, setFrameTimeMs] = useState(null);
   const [longTasks, setLongTasks] = useState(0);
   const [heapMb, setHeapMb] = useState(null);
 
@@ -22,6 +27,7 @@ export default function PerformanceMonitor({
     lastSampleRef.current = performance.now();
     lastFrameRef.current = performance.now();
     let rafId = 0;
+
     const tick = (now) => {
       frameCountRef.current += 1;
       const frameDelta = now - lastFrameRef.current;
@@ -34,6 +40,8 @@ export default function PerformanceMonitor({
         setFrameTimeMs(Number(frameDelta.toFixed(1)));
         if (performance?.memory?.usedJSHeapSize) {
           setHeapMb(Number((performance.memory.usedJSHeapSize / (1024 * 1024)).toFixed(1)));
+        } else {
+          setHeapMb(null);
         }
         frameCountRef.current = 0;
         lastSampleRef.current = now;
@@ -47,7 +55,8 @@ export default function PerformanceMonitor({
   }, [running]);
 
   useEffect(() => {
-    if (!running || typeof PerformanceObserver === 'undefined') return undefined;
+    if (!running || !LONG_TASKS_SUPPORTED) return undefined;
+
     let observer;
     try {
       observer = new PerformanceObserver((list) => {
@@ -58,27 +67,39 @@ export default function PerformanceMonitor({
       });
       observer.observe({ entryTypes: ['longtask'] });
     } catch {
-      // Browser does not support longtask observer
+      // Ignore unsupported entry types
     }
     return () => observer?.disconnect();
   }, [running]);
 
   const handleReset = () => {
     setLongTasks(0);
+    setFps(null);
+    setFrameTimeMs(null);
     frameCountRef.current = 0;
     lastSampleRef.current = performance.now();
+    lastFrameRef.current = performance.now();
   };
 
   return (
-    <section className={`uilab-perf-panel ${compact ? 'uilab-perf-compact' : ''}`} aria-label="Performance monitor">
+    <section
+      className={`uilab-perf-panel ${compact ? 'uilab-perf-compact' : ''}`}
+      aria-label="Performance monitor"
+    >
       <div className="uilab-perf-header">
-        <div className="uilab-perf-title">
-          <Activity size={16} />
-          <span>
-            Performance Telemetry
-            {activeExperiment ? ` · ${activeExperiment.id}` : ''}
-          </span>
+        <div>
+          <div className="uilab-perf-title">
+            <Activity size={16} />
+            <span>
+              Performance Telemetry
+              {activeExperiment ? ` · ${activeExperiment.id}` : ''}
+            </span>
+          </div>
+          <p className="uilab-perf-note">
+            Session telemetry only — reflects this monitored browser session, not overall application performance.
+          </p>
         </div>
+
         <div className="uilab-perf-actions">
           <button
             type="button"
@@ -103,21 +124,27 @@ export default function PerformanceMonitor({
       <div className="uilab-perf-grid">
         <div className="uilab-perf-metric">
           <span className="uilab-perf-label">Frame Rate</span>
-          <strong className="uilab-perf-value">{fps} FPS</strong>
+          <strong className="uilab-perf-value">
+            {fps !== null ? `${fps} FPS` : running ? 'Sampling...' : 'Paused'}
+          </strong>
         </div>
         <div className="uilab-perf-metric">
           <span className="uilab-perf-label">Frame Budget</span>
-          <strong className="uilab-perf-value">{frameTimeMs} ms</strong>
+          <strong className="uilab-perf-value">
+            {frameTimeMs !== null ? `${frameTimeMs} ms` : 'N/A'}
+          </strong>
         </div>
         <div className="uilab-perf-metric">
           <span className="uilab-perf-label">Sandbox Mount</span>
           <strong className="uilab-perf-value">
-            {lastRenderMs !== null ? `${lastRenderMs} ms` : '—'}
+            {lastRenderMs !== null ? `${lastRenderMs} ms` : 'N/A'}
           </strong>
         </div>
         <div className="uilab-perf-metric">
           <span className="uilab-perf-label">Long Tasks (&gt;50ms)</span>
-          <strong className="uilab-perf-value">{longTasks}</strong>
+          <strong className="uilab-perf-value">
+            {LONG_TASKS_SUPPORTED ? longTasks : 'N/A'}
+          </strong>
         </div>
         <div className="uilab-perf-metric">
           <span className="uilab-perf-label">JS Heap</span>

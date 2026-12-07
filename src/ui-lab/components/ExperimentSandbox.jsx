@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import ExperimentErrorBoundary from './ExperimentErrorBoundary';
 import { getRegisteredExperiment } from '../experiments/registry';
@@ -91,100 +91,160 @@ const BASE_SHADOW_CSS = `
   }
 `;
 
+function SandboxContent({
+  experiment,
+  sandboxKey,
+  minHeight,
+  onRenderMeasure,
+  onRetryRemount,
+}) {
+  const [shadowMount, setShadowMount] = useState(null);
+  const [mountError, setMountError] = useState(null);
+  const measureCallbackRef = useRef(onRenderMeasure);
+
+  useEffect(() => {
+    measureCallbackRef.current = onRenderMeasure;
+  }, [onRenderMeasure]);
+
+  // Callback ref guarantees we attach Shadow DOM to the exact live DOM node
+  // on initial mount and after every remount, never pointing to a detached node.
+  const attachShadowHost = useCallback((hostNode) => {
+    if (!hostNode) {
+      setShadowMount(null);
+      return;
+    }
+
+    try {
+      const shadow = hostNode.shadowRoot || hostNode.attachShadow({ mode: 'open' });
+      let mountNode = shadow.querySelector('.uilab-shadow-mount');
+      if (!mountNode) {
+        mountNode = document.createElement('div');
+        mountNode.className = 'uilab-shadow-mount';
+        mountNode.style.height = '100%';
+        shadow.appendChild(mountNode);
+      }
+      setMountError(null);
+      setShadowMount(mountNode);
+    } catch (err) {
+      setShadowMount(null);
+      setMountError(err?.message || 'Unable to initialize Shadow DOM sandbox.');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!shadowMount || !experiment) return undefined;
+    const start = performance.now();
+    const rafId = requestAnimationFrame(() => {
+      const durationMs = Number((performance.now() - start).toFixed(2));
+      measureCallbackRef.current?.({ experimentId: experiment.id, durationMs });
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [shadowMount, experiment, sandboxKey]);
+
+  const registered = getRegisteredExperiment(experiment.id);
+  const RegisteredComponent = registered?.Component || null;
+
+  if (mountError) {
+    return (
+      <div className="uilab-sandbox-error" role="alert">
+        <strong>Sandbox Initialization Error</strong>
+        <p>{mountError}</p>
+        {onRetryRemount && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onRetryRemount}
+          >
+            Retry Mount
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={attachShadowHost}
+      className="uilab-sandbox-host"
+      style={{ minHeight: `${minHeight}px` }}
+      data-experiment-id={experiment.id}
+    >
+      {!shadowMount && (
+        <div className="uilab-sandbox-loading" role="status">
+          Initializing isolated Shadow DOM sandbox...
+        </div>
+      )}
+
+      {shadowMount &&
+        createPortal(
+          <>
+            <style>{BASE_SHADOW_CSS}</style>
+            {registered?.styles && <style>{registered.styles}</style>}
+            {RegisteredComponent ? (
+              <RegisteredComponent experiment={experiment} />
+            ) : (
+              <div className="blueprint-stage">
+                <div>
+                  <div className="blueprint-top">
+                    <span className="blueprint-id">{experiment.id}</span>
+                    <span className="blueprint-badge">
+                      {experiment.category} · {experiment.status.toUpperCase()}
+                    </span>
+                  </div>
+                  <h3 className="blueprint-title" style={{ marginTop: '12px' }}>
+                    {experiment.name}
+                  </h3>
+                  <p className="blueprint-desc">{experiment.description}</p>
+                </div>
+
+                <div className="blueprint-footer">
+                  <span>Isolated Shadow DOM Sandbox Ready</span>
+                  {experiment.baseStyles?.length ? (
+                    <div className="blueprint-pills">
+                      {experiment.baseStyles.map((id) => (
+                        <span key={id} className="blueprint-pill">
+                          {id}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span>Awaiting implementation</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </>,
+          shadowMount
+        )}
+    </div>
+  );
+}
+
 /**
- * Renders an experiment inside an isolated Shadow DOM root so CSS, keyframes,
- * and DOM queries cannot leak into StudentDB or other experiments.
+ * Renders an experiment inside a fresh, isolated Shadow DOM root per
+ * experiment/sandboxKey so CSS, keyframes, and runtime errors never leak.
  */
 export default function ExperimentSandbox({
   experiment,
   sandboxKey = 0,
   minHeight = 240,
   onRenderMeasure,
+  onRetryRemount,
 }) {
-  const hostRef = useRef(null);
-  const [shadowMount, setShadowMount] = useState(null);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return undefined;
-
-    const shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
-    let mountNode = shadow.querySelector('.uilab-shadow-mount');
-    if (!mountNode) {
-      mountNode = document.createElement('div');
-      mountNode.className = 'uilab-shadow-mount';
-      mountNode.style.height = '100%';
-      shadow.appendChild(mountNode);
-    }
-    setShadowMount(mountNode);
-    return undefined;
-  }, []);
-
-  useEffect(() => {
-    if (!onRenderMeasure || !experiment) return;
-    const start = performance.now();
-    const rafId = requestAnimationFrame(() => {
-      const durationMs = Number((performance.now() - start).toFixed(2));
-      onRenderMeasure({ experimentId: experiment.id, durationMs });
-    });
-    return () => cancelAnimationFrame(rafId);
-  }, [experiment, sandboxKey, onRenderMeasure]);
-
   if (!experiment) return null;
 
-  const registered = getRegisteredExperiment(experiment.id);
-  const RegisteredComponent = registered?.Component || null;
+  const instanceKey = `${experiment.id}-${sandboxKey}`;
 
   return (
-    <ExperimentErrorBoundary key={`${experiment.id}-${sandboxKey}`}>
-      <div
-        ref={hostRef}
-        className="uilab-sandbox-host"
-        style={{ minHeight: `${minHeight}px` }}
-        data-experiment-id={experiment.id}
-      >
-        {shadowMount &&
-          createPortal(
-            <>
-              <style>{BASE_SHADOW_CSS}</style>
-              {registered?.styles && <style>{registered.styles}</style>}
-              {RegisteredComponent ? (
-                <RegisteredComponent key={`${experiment.id}-${sandboxKey}`} experiment={experiment} />
-              ) : (
-                <div className="blueprint-stage">
-                  <div>
-                    <div className="blueprint-top">
-                      <span className="blueprint-id">{experiment.id}</span>
-                      <span className="blueprint-badge">
-                        {experiment.category} · {experiment.status.toUpperCase()}
-                      </span>
-                    </div>
-                    <h3 className="blueprint-title" style={{ marginTop: '12px' }}>
-                      {experiment.name}
-                    </h3>
-                    <p className="blueprint-desc">{experiment.description}</p>
-                  </div>
-
-                  <div className="blueprint-footer">
-                    <span>Isolated Shadow DOM Sandbox Ready</span>
-                    {experiment.baseStyles?.length ? (
-                      <div className="blueprint-pills">
-                        {experiment.baseStyles.map((id) => (
-                          <span key={id} className="blueprint-pill">
-                            {id}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <span>Awaiting implementation</span>
-                    )}
-                  </div>
-                </div>
-              )}
-            </>,
-            shadowMount
-          )}
-      </div>
+    <ExperimentErrorBoundary key={instanceKey} onRetry={onRetryRemount}>
+      <SandboxContent
+        key={instanceKey}
+        experiment={experiment}
+        sandboxKey={sandboxKey}
+        minHeight={minHeight}
+        onRenderMeasure={onRenderMeasure}
+        onRetryRemount={onRetryRemount}
+      />
     </ExperimentErrorBoundary>
   );
 }

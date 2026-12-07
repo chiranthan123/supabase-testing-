@@ -552,3 +552,197 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Detailed Experiment Documentation Specs */
+.uilab-doc-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.uilab-doc-spec-card {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+}
+
+.uilab-doc-spec-card h3 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+.uilab-doc-spec-card p {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.uilab-swatch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uilab-swatch-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.uilab-swatch-item code {
+  margin-left: auto;
+  font-size: 0.76rem;
+}
+
+.uilab-swatch-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+@media (max-width: 780px) {
+  .uilab-doc-specs {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Sandbox Loading & Perf Disclaimer */
+.uilab-sandbox-loading {
+  padding: 24px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.uilab-perf-note {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Expanded Documentation Navigation & Sections */
+.uilab-doc-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.uilab-toc-btn {
+  appearance: none;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.uilab-toc-btn:hover {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.uilab-doc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.uilab-doc-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.uilab-doc-section-title h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.uilab-doc-spec-card h4 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+.uilab-doc-spec-card p {
+  max-width: 72ch;
+}
+
+.uilab-doc-subcopy {
+  margin-bottom: 10px;
+}
+
+.uilab-doc-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 72ch;
+}
+
+.uilab-code-block-wrap {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+.uilab-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background-color: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.uilab-example-focus {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.uilab-code-block {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.uilab-examples-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

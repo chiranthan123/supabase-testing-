@@ -21,9 +21,243 @@ export const INDIVIDUAL_STYLES = [
     kind: 'style',
     name: 'Minimalist Swiss Grid',
     category: 'Fundamental',
-    status: 'planned',
+    status: 'implemented',
     description: 'Strict typographic hierarchy, crisp 1px hairlines, and asymmetric modular grid proportions.',
     tags: ['typography', 'grid', 'minimal'],
+    documentation: {
+      designIdentity: {
+        philosophy:
+          'Inspired by International Typographic Style (Swiss Design): objective clarity, mathematical grids, asymmetric balance, and zero decorative clutter. Every pixel of space and every 1px rule serves information hierarchy.',
+        historicalContext:
+          'Rooted in 1950s Swiss graphic design (Josef Müller-Brockmann, Armin Hofmann, Emil Ruder), where modular grids and grotesque sans-serif typography replaced ornate illustration with systematic legibility.',
+        visualCharacteristics: [
+          'Exposed 1px solid #D9D9D5 structural hairlines instead of drop shadows or rounded glass cards.',
+          'Warm paper off-white canvas (#F7F7F4) paired with high-contrast near-black ink (#171717).',
+          'Asymmetric 12-column editorial proportions (e.g., 8/4 header and chart-to-spec splits).',
+          'Geometric 8px square status indicators and crisp 0px–2px corner radii.',
+        ],
+        corePrinciples: [
+          'Why Swiss Grid works for data-heavy interfaces: strict alignment lets the eye scan KPIs, axes, and table columns vertically without cognitive friction.',
+          'Why typography matters: clear scale jumps between display headings, uppercase monospace labels, and tabular numerals eliminate the need for heavy badges or boxes.',
+          'Restrained colour: 90%+ neutral canvas/ink so a single Swiss Red (#E53935) or Muted Blue (#345B8C) signal immediately commands attention.',
+        ],
+        typography:
+          'Helvetica Neue / Inter sans-serif for display headings (tight -0.025em tracking) and body copy, paired with uppercase monospace metadata labels and font-variant-numeric: tabular-nums on all KPIs, chart ticks, and table figures.',
+        colourSystem:
+          'A restrained 6-token palette: neutral warm paper canvas, high-contrast ink, secondary grey metadata, hairline borders, and two purposeful semantic accents (Swiss Red for active/priority signals, Muted Blue for positive/baseline metrics).',
+        palette: [
+          { name: 'Warm Paper Canvas', hex: '#F7F7F4' },
+          { name: 'Elevated Surface', hex: '#FFFFFF' },
+          { name: 'Primary Ink', hex: '#171717' },
+          { name: 'Secondary Grey', hex: '#777777' },
+          { name: 'Hairline Border', hex: '#D9D9D5' },
+          { name: 'Swiss Red Accent', hex: '#E53935' },
+          { name: 'Muted Blue Accent', hex: '#345B8C' },
+        ],
+        spacingAndLayout:
+          '8px spatial rhythm (8px, 12px, 16px, 20px, 24px, 32px) across a 12-column modular grid. KPI cards share full-bleed 1px borders; major horizontal bands are separated by full-width 1px dividers.',
+        componentCharacteristics:
+          'Flat hairline buttons with invert-on-hover feedback, 44px minimum touch targets, inline SVG bar/target charts without chart-library bloat, and sortable tabular data grids.',
+      },
+      practicalApplications: {
+        industries: [
+          'Financial technology, trading desks, and portfolio analytics',
+          'Design systems, developer tooling, and engineering operations',
+          'Architecture, industrial design, and editorial publishing',
+          'Enterprise logistics, supply-chain telemetry, and compliance',
+        ],
+        businessTypes: [
+          'B2B SaaS platforms where speed and clarity trump decorative branding',
+          'Design & engineering agencies showcasing systematic craft',
+          'Data-intensive internal operations teams and research labs',
+        ],
+        applicationTypes: [
+          'Executive & operational telemetry dashboards',
+          'Design token & component documentation portals',
+          'Financial ledgers, audit logs, and inventory tables',
+          'Editorial portfolios, exhibition catalogues, and annual reports',
+        ],
+        suitablePagesAndComponents: [
+          'KPI summary strips, multi-column editorial headers, and sortable data tables',
+          'Inline SVG trend charts, specification sidebars, and filter toolbars',
+          'Settings matrices, release changelogs, and system health monitors',
+        ],
+        useCases: [
+          'Design Operations (Design Ops) tracking token adoption and WCAG compliance',
+          'Quarterly executive reporting where numbers must be scanned in seconds',
+          'Minimalist product catalogues that spotlight photography and specs',
+        ],
+        productExamples: [
+          'Swiss-style design system portals (e.g., Braun/Dieter Rams-inspired hardware specs)',
+          'Institutional finance terminals and clean SaaS billing consoles',
+          'Architectural studio portfolios and museum exhibition archives',
+        ],
+      },
+      limitations: {
+        advantages: [
+          'Exceptional scanability for dense tables, KPIs, and multi-column metadata.',
+          'Lightweight CSS and fast rendering (no heavy blur filters or 3D compositing).',
+          'Timeless, authoritative aesthetic that ages well across product iterations.',
+        ],
+        disadvantages: [
+          'Can feel austere, clinical, or overly rigid for consumer entertainment brands.',
+          'Relies heavily on disciplined copy length—unbounded text quickly breaks grid symmetry.',
+          'Sharp 1px hairlines expose any alignment or padding inconsistency immediately.',
+        ],
+        accessibilityConsiderations: [
+          'Ensure secondary grey text (#777777 on #F7F7F4) is reserved for large/non-critical labels or darkened to #595959 for strict WCAG AA body contrast.',
+          'Never rely solely on colour (red vs. blue) for status—pair geometric shapes with text labels.',
+          'Maintain visible 2px :focus-visible outlines and 44px touch targets on compact controls.',
+        ],
+        performanceConsiderations: [
+          'Minimal paint cost: flat backgrounds and 1px borders avoid GPU-heavy backdrop-filter.',
+          'Use transform: scaleY() on SVG bars for compositor-friendly entrance animations and disable under prefers-reduced-motion.',
+        ],
+        whenNotToUse: [
+          'Playful gaming, children’s apps, or expressive lifestyle/social feeds.',
+          'Marketing landing pages that require emotional storytelling, illustrations, or rich gradients.',
+          'Applications with unpredictable user-generated media of varying aspect ratios without cropping.',
+        ],
+        commonMistakes: [
+          'Adding drop shadows, heavy gradients, or 16px border-radius cards that dilute Swiss discipline.',
+          'Using too many accent colours—more than 2 accents breaks the neutral-first hierarchy.',
+          'Forgetting tabular-nums on numeric columns, causing digits to jitter when sorting or updating.',
+        ],
+      },
+      implementation: {
+        htmlStructure:
+          'Semantic landmarks (<nav>, <header>, <section>, <aside>, <table>) with a top-level .sg-shell container, 12-column CSS Grid bands, and an overflow-x: auto wrapper around the <table>.',
+        cssTechniques:
+          'CSS Grid (repeat(12, minmax(0, 1fr))), CSS Container Queries (@container swiss-grid) for component-level responsiveness, CSS custom properties on :host, and font-variant-numeric: tabular-nums.',
+        reactConsiderations:
+          'Keep filter, search, and sort state local with useMemo for derived table rows; isolate styles inside Shadow DOM (or CSS Modules) so hairline resets never leak.',
+        responsiveStrategy:
+          'Use container queries (@container max-width: 960px / 680px / 480px) to collapse 4-col KPIs -> 2-col -> 1-col, stack 8/4 asymmetric bands to 12-col, and toggle a mobile nav drawer.',
+        animationGuidance:
+          'Keep transitions under 160ms (border/ink color shifts) and use a single restrained mount animation on chart bars, wrapped in @media (prefers-reduced-motion: reduce).',
+        accessibilityRequirements:
+          'Include aria-label on nav/chart/table regions, aria-expanded on the mobile menu button, role="status" on live feedback banners, and keyboard-operable sort buttons inside <th>.',
+        browserCompatibility:
+          'CSS Grid, Shadow DOM, and CSS Container Queries (@container) are supported in all modern evergreen browsers (Chrome 105+, Edge 105+, Safari 16+, Firefox 110+).',
+        codeSnippet: `.sg-shell {\n  container-type: inline-size;\n  background: #F7F7F4;\n  color: #171717;\n  border: 1px solid #D9D9D5;\n}\n.sg-editorial {\n  display: grid;\n  grid-template-columns: repeat(12, minmax(0, 1fr));\n  gap: 24px;\n  border-bottom: 1px solid #D9D9D5;\n}\n.sg-kpi-value {\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.03em;\n}`,
+      },
+      aiPrompt: `Design and implement a [APPLICATION_OR_WEBSITE_TYPE] in the Minimalist Swiss Grid (International Typographic Style) aesthetic.
+
+Context:
+- Industry: [INDUSTRY]
+- Target Audience: [TARGET_AUDIENCE]
+- Primary Purpose: [PRIMARY_PURPOSE]
+- Technology Stack: [TECHNOLOGY_STACK]
+
+Pages & Components:
+- Required Pages / Views: [REQUIRED_PAGES]
+- Main Components: [MAIN_COMPONENTS]
+
+Visual & Layout System:
+- Brand Colours: Use a restrained neutral canvas (#F7F7F4 warm off-white, #FFFFFF elevated surface, #171717 primary ink, #777777 secondary grey, #D9D9D5 1px hairline borders) with [BRAND_COLOURS] as the primary and secondary accents.
+- Typography Preferences: [TYPOGRAPHY_PREFERENCES] with strong display scale, uppercase monospace metadata labels, and font-variant-numeric: tabular-nums on all numeric metrics and tables.
+- Grid & Spacing: Strict 12-column asymmetric modular grid (e.g., 8/4 splits) on an 8px spacing scale, using exposed 1px dividers instead of drop shadows or heavy rounded corners.
+
+Requirements:
+- Functional Requirements: [FUNCTIONAL_REQUIREMENTS]
+- Responsive Requirements: [RESPONSIVE_REQUIREMENTS] (zero horizontal overflow across 1440px, 1280px, 768px, and 390px; collapsible mobile nav; horizontally scrollable data tables).
+- Accessibility Requirements: [ACCESSIBILITY_REQUIREMENTS] (semantic landmarks, 44px minimum touch targets, visible :focus-visible rings, and prefers-reduced-motion support).`,
+      promptExamples: [
+        {
+          title: 'Enterprise Dashboard',
+          focus: 'Cloud FinOps & Infrastructure Telemetry',
+          prompt: `Design and implement an Enterprise Cloud FinOps Dashboard in the Minimalist Swiss Grid (International Typographic Style) aesthetic.
+
+Context:
+- Industry: Enterprise Cloud Infrastructure & FinOps
+- Target Audience: Platform Engineering Leads and Finance Controllers
+- Primary Purpose: Monitor multi-region cloud spend, budget variance, and idle resource remediation in real time
+- Technology Stack: React, Vite, CSS Grid, inline SVG charts
+
+Pages & Components:
+- Required Pages / Views: Cost Overview, Cluster Allocation, Anomaly Audit, Budget Rules
+- Main Components: Top navigation bar with active red underline, 12-column editorial summary header with reporting period metadata, 4 hairline KPI cards (Monthly Spend, Forecast Variance, Savings Captured, Open Anomalies), inline SVG weekly spend-vs-budget chart, and a sortable/filterable resource cost table.
+
+Visual & Layout System:
+- Brand Colours: #F7F7F4 warm paper canvas, #171717 ink, #D9D9D5 1px hairlines, #E53935 Swiss Red for budget overruns, #345B8C Muted Blue for savings/targets.
+- Typography Preferences: Helvetica Neue / Inter sans-serif headings with monospace uppercase labels and tabular-nums on all currency and percentage values.
+
+Requirements:
+- Functional Requirements: Live search by cluster/service, status filter pills (All, Optimal, Warning, Over Budget), sortable columns, and row-level "Flag for Review" feedback.
+- Responsive Requirements: Clean adaptation across 1440px, 1280px, 768px, and 390px with zero page overflow.
+- Accessibility Requirements: WCAG AA contrast, 44px touch targets, keyboard-sortable table headers, and prefers-reduced-motion support.`,
+        },
+        {
+          title: 'Professional Portfolio',
+          focus: 'Industrial & Architectural Design Studio',
+          prompt: `Design and implement a Professional Architecture & Industrial Design Portfolio in the Minimalist Swiss Grid (International Typographic Style) aesthetic.
+
+Context:
+- Industry: Architecture & Industrial Design
+- Target Audience: Design Directors, Cultural Institutions, and Architectural Clients
+- Primary Purpose: Present selected built works, spatial specifications, and studio publications with editorial precision
+- Technology Stack: React, Vite, CSS Grid + Container Queries
+
+Pages & Components:
+- Required Pages / Views: Selected Works, Studio Index, Exhibitions, Contact & Dossier
+- Main Components: Minimal top nav with red square studio mark, large asymmetric 8/4 editorial hero with project index metadata, a 4-column studio metrics strip (Completed Works, Active Commissions, Awards, Years Active), modular project grid with strict 1px borders, and a filterable chronological works index table.
+
+Visual & Layout System:
+- Brand Colours: #F7F7F4 off-white paper canvas, #171717 primary ink, #777777 metadata grey, #D9D9D5 1px borders, #E53935 Swiss Red for active project markers, #345B8C Muted Blue for exhibition links.
+- Typography Preferences: Bold tight-tracked grotesque sans-serif titles paired with monospace project codes (PRJ-01..PRJ-12) and tabular-nums for years and square-footage figures.
+
+Requirements:
+- Functional Requirements: Discipline filter pills (All, Residential, Cultural, Civic), instant project search, and expandable project specification drawer.
+- Responsive Requirements: Seamless scaling from 1440px desktop down to 390px mobile with collapsible navigation menu.
+- Accessibility Requirements: Semantic landmarks, descriptive alt text on architectural imagery, keyboard focus rings, and reduced-motion compliance.`,
+        },
+        {
+          title: 'E-commerce Website',
+          focus: 'Precision Timepieces & Minimalist Hardware Storefront',
+          prompt: `Design and implement a Minimalist Hardware & Precision Timepiece E-commerce Storefront in the Minimalist Swiss Grid (International Typographic Style) aesthetic.
+
+Context:
+- Industry: Precision Consumer Hardware & Horology Retail
+- Target Audience: Design-conscious buyers who value technical specifications and transparent pricing
+- Primary Purpose: Browse, filter, compare technical specs, and add precision products to a persistent cart
+- Technology Stack: React, Vite, CSS Grid, scoped component styles
+
+Pages & Components:
+- Required Pages / Views: Catalogue, Technical Comparison, Editions, Bag / Checkout Summary
+- Main Components: Minimal top nav with live bag counter, asymmetric 8/4 featured edition hero, 4-column edition highlight strip, filterable product grid with clean 1px hairline frames, and a tabular technical-specification comparison table.
+
+Visual & Layout System:
+- Brand Colours: #F7F7F4 warm neutral background, #FFFFFF product framing, #171717 ink, #D9D9D5 1px borders, #E53935 Swiss Red for "Add to Bag" and limited-edition badges, #345B8C Muted Blue for stock/shipping status.
+- Typography Preferences: Clean grotesque sans-serif product titles with monospace SKU codes, dimensions, and tabular-nums pricing.
+
+Requirements:
+- Functional Requirements: Category & price-range filtering, SKU search, side-by-side spec comparison toggle, and instant cart quantity updates with status feedback.
+- Responsive Requirements: 4-column product grid on desktop (1440px), 2-column on tablet (768px), 1-column on mobile (390px) with 44px touch targets.
+- Accessibility Requirements: Accessible form labels, keyboard-navigable filters and cart drawer, high-contrast focus outlines, and prefers-reduced-motion support.`,
+        },
+      ],
+      evaluation: {
+        whenToSelect: [
+          'When building data-dense dashboards, financial/operational consoles, or design system portals where clarity is paramount.',
+          'When content hierarchy and rapid scanning matter more than decorative storytelling.',
+          'When you want a fast, low-overhead CSS architecture without heavy blur or 3D effects.',
+        ],
+        whenToCombine: [
+          'Combine with Spring Physics (style-07) -> style-33 for crisp grids with tactile interactive switches.',
+          'Combine with High-Density Bento (style-06) -> combo-01 for executive KPI overviews.',
+          'Combine with Command Palette (style-19) -> combo-25 for keyboard-first power-user tools.',
+        ],
+        whenToAvoid: [
+          'Avoid for playful consumer apps, entertainment platforms, or brand campaigns relying on rich illustration and emotion.',
+          'Avoid when copy lengths vary wildly across sibling cards without truncation or editorial discipline.',
+        ],
+        keyDesignDecisions: [
+          'Enforcing a strict 8px spacing scale and 1px #D9D9D5 hairlines instead of shadows.',
+          'Using tabular-nums on every metric, chart tick, and table column so numbers align vertically.',
+          'Restraining accent usage to Swiss Red (#E53935) and Muted Blue (#345B8C) on a neutral #F7F7F4 canvas.',
+        ],
+      },
+    },
   },
   {
     id: 'style-02',
